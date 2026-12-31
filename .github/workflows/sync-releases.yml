@@ -1,0 +1,66 @@
+name: Publicar releases de extensiones
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Recopilar y publicar releases individuales
+        run: |
+          set -euo pipefail
+          sync_one() {
+            local editor="$1"
+            local repo="$2"
+            local titulo="$3"
+            local tag
+            if ! tag="$(gh release view --repo "forja-lang/${repo}" --json tagName --jq .tagName 2>/dev/null)"; then
+              echo "::warning::${repo} todavía no tiene release"
+              return 0
+            fi
+            local version="${tag#v}"
+            local out="forja-linters-release-${editor}-${version}"
+            local dest="${editor}-${tag}"
+            rm -rf "$out"
+            mkdir -p "$out"
+            gh release download "$tag" --repo "forja-lang/${repo}" --dir "$out"
+            for f in "$out"/*; do
+              [ -f "$f" ] || continue
+              local base
+              base="$(basename "$f")"
+              case "${editor}:${base}" in
+                vscode:forja-syntax-*) mv "$f" "$out/forja-vscode-${base#forja-syntax-}" ;;
+                vscode:*) mv "$f" "$out/forja-vscode-${base}" ;;
+                *) : ;;
+              esac
+            done
+            if gh release view "$dest" --repo "forja-lang/forja-linters" >/dev/null 2>&1; then
+              gh release upload "$dest" "$out"/* --repo "forja-lang/forja-linters" --clobber
+              gh release edit "$dest" --repo "forja-lang/forja-linters" \
+                --title "${titulo} v${version}" \
+                --notes "Release individual de ${titulo} v${version} recopilada desde forja-lang/${repo}."
+            else
+              gh release create "$dest" "$out"/* \
+                --repo "forja-lang/forja-linters" \
+                --title "${titulo} v${version}" \
+                --notes "Release individual de ${titulo} v${version} recopilada desde forja-lang/${repo}."
+            fi
+            echo "Publicada release ${dest}"
+          }
+
+          sync_one vscode    forja-vscode    "Forja VS Code"
+          sync_one neovim    forja-neovim    "Forja Neovim"
+          sync_one jetbrains forja-jetbrains "Forja JetBrains"
+          sync_one zed       forja-zed       "Forja Zed"
+          sync_one sublime   forja-sublime   "Forja Sublime Text"
+          sync_one helix     forja-helix     "Forja Helix"
