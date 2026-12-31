@@ -1,0 +1,24 @@
+[submodule "vscode"]
+	path = vscode
+	url = https://github.com/forja-lang/forja-vscode.git
+	branch = main
+[submodule "neovim"]
+	path = neovim
+	url = https://github.com/forja-lang/forja-neovim.git
+	branch = main
+[submodule "jetbrains"]
+	path = jetbrains
+	url = https://github.com/forja-lang/forja-jetbrains.git
+	branch = main
+[submodule "zed"]
+	path = zed
+	url = https://github.com/forja-lang/forja-zed.git
+	branch = main
+[submodule "sublime"]
+	path = sublime
+	url = https://github.com/forja-lang/forja-sublime.git
+	branch = main
+[submodule "helix"]
+	path = helix
+	url = https://github.com/forja-lang/forja-helix.git
+	branch = main
