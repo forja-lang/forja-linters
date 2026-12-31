@@ -25,7 +25,7 @@ Todas comparten la paleta de código de la app Forja (fondo `#080607`):
 Clonar con submódulos:
 
 ```bash
-git clone --recurse-submodules https://github.com/forja-lang/linters.git
+git clone --recurse-submodules https://github.com/forja-lang/forja-linters.git
 ```
 
 Cada extensión expone ejecutar, compilar, aot y transmitir (según el editor), además de sintaxis/colores y LSP/DAP cuando el editor lo permite.
