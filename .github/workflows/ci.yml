@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  submodules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Verificar submódulos
+        run: |
+          test -f vscode/forja-syntax/package.json
+          test -f neovim/plugin/forja.lua
+          test -f jetbrains/build.gradle.kts
+          test -f zed/extension.toml
+          test -f sublime/Forja.sublime-syntax
+          test -f helix/languages.toml
+          git submodule status
