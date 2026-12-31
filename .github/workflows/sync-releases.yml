@@ -19,16 +19,19 @@ jobs:
       - name: Recopilar y publicar releases individuales
         run: |
           set -euo pipefail
+          VERSION="$(curl -fsSL https://raw.githubusercontent.com/forja-lang/forja/main/Cargo.toml | sed -n 's/^version = "\(.*\)"/\1/p' | head -1)"
+          test -n "$VERSION"
+          echo "Forja main version: $VERSION"
           sync_one() {
             local editor="$1"
             local repo="$2"
             local titulo="$3"
-            local tag
-            if ! tag="$(gh release view --repo "forja-lang/${repo}" --json tagName --jq .tagName 2>/dev/null)"; then
-              echo "::warning::${repo} todavía no tiene release"
+            local version="$VERSION"
+            local tag="v${version}"
+            if ! gh release view "$tag" --repo "forja-lang/${repo}" >/dev/null 2>&1; then
+              echo "::warning::${repo} todavía no tiene release ${tag}"
               return 0
             fi
-            local version="${tag#v}"
             local out="forja-linters-release-${editor}-${version}"
             local dest="${editor}-${tag}"
             rm -rf "$out"
